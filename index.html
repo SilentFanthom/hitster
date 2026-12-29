@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hitster Saját Lejátszó</title>
+  <style>
+    :root {
+      --bg: #07070c;
+      --surface: #12121b;
+      --surface-2: #1c1c29;
+      --text: #f4f4f8;
+      --muted: #9898b0;
+      --cyan: #00e5ff;
+      --pink: #ff2a85;
+      --yellow: #ffe600;
+      --purple: #b84dff;
+      --danger: #ff4d6d;
+      --ok: #2ee59d;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #16162a 0%, var(--bg) 60%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 36px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      font-size: 1rem;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--yellow));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.err { background: var(--danger); }
+
+    .card {
+      background: rgba(18, 18, 27, 0.92);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+    }
+
+    .alert {
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid rgba(255, 77, 109, 0.4);
+      color: #ffd1da;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .alert.warn {
+      background: rgba(255, 230, 0, 0.1);
+      border-color: rgba(255, 230, 0, 0.4);
+      color: #fff3b0;
+    }
+    .alert.info {
+      background: rgba(0, 229, 255, 0.08);
+      border-color: rgba(0, 229, 255, 0.35);
+      color: #c9f7ff;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Neon ring player */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px 12px;
+      gap: 14px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .spin-cw { transform-origin: 130px 130px; }
+    .spin-ccw { transform-origin: 130px 130px; }
+
+    .ring-wrap.playing .spin-cw { animation: spinCW 10s linear infinite; }
+    .ring-wrap.playing .spin-ccw { animation: spinCCW 14s linear infinite; }
+
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .play-btn {
+      position: relative;
+      z-index: 2;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: radial-gradient(circle at 35% 30%, #26263a, #0e0e16);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 32px rgba(0, 229, 255, 0.22), inset 0 0 18px rgba(255,255,255,0.04);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    .play-btn:active { transform: scale(0.95); }
+    .play-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .play-btn .icon { font-size: 2rem; line-height: 1; }
+    .play-btn .label { font-size: 0.85rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .ring-wrap.playing .play-btn {
+      box-shadow: 0 0 42px rgba(255, 42, 133, 0.45), 0 0 22px rgba(0, 229, 255, 0.35);
+    }
+
+    .card-badge {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1db954, #149642);
+      border-color: transparent;
+      color: #04130a;
+      font-weight: 700;
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #0c0c14;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .reveal-box {
+      margin-top: 8px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255,42,133,0.14), rgba(0,229,255,0.12));
+      border: 1px solid rgba(255,255,255,0.16);
+      text-align: center;
+    }
+    .reveal-artist { font-size: 0.95rem; color: var(--cyan); font-weight: 700; }
+    .reveal-year { font-size: 2.2rem; font-weight: 900; margin: 6px 0; letter-spacing: 0.03em; }
+    .reveal-title { font-size: 1.05rem; font-style: italic; }
+    .reveal-note { font-size: 0.74rem; color: var(--muted); margin-top: 8px; }
+
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details[open] summary { margin-bottom: 12px; color: var(--text); }
+
+    .small-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">Hitster Player</div>
+      <div class="status-pill" id="authBadge">
+        <span class="dot" id="authDot"></span>
+        <span id="authText">Nincs belépve</span>
+      </div>
+    </header>
+
+    <div id="fileWarn" class="alert warn hidden">
+      A fájl <strong>file://</strong> útvonalról nyílt meg. A Spotify-bejelentkezés (PKCE) csak <strong>https://</strong> tárhelyen (pl. GitHub Pages, Netlify) vagy helyi szerveren (<strong>http://127.0.0.1:...</strong>) működik.
+    </div>
+
+    <div id="msgBox" class="alert hidden"></div>
+
+    <!-- Setup / Login Panel -->
+    <section id="loginCard" class="card">
+      <div class="field" id="clientIdGroup">
+        <label for="clientIdInput">Spotify App Client ID</label>
+        <input id="clientIdInput" type="text" placeholder="pl. 9f8a7b6c5d4e3f2a1b0c..." autocomplete="off" />
+        <p class="small-text">
+          Redirect URI a Spotify Dashboardban pontosan ez legyen:<br />
+          <span class="mono" id="redirectHint"></span>
+        </p>
+      </div>
+      <button id="loginBtn" class="btn btn-primary">Bejelentkezés Spotify Premium fiókkal</button>
+    </section>
+
+    <!-- Main Player Stage -->
+    <section id="playerCard" class="card hidden">
+      <div class="stage">
+        <div class="card-badge" id="cardBadge">Válassz kártyát vagy olvass be QR-kódot</div>
+
+        <div class="ring-wrap" id="ringWrap">
+          <svg viewBox="0 0 260 260" aria-hidden="true">
+            <!-- Decorative Hitster-style neon arcs -->
+            <circle class="spin-cw" cx="130" cy="130" r="118" fill="none" stroke="#ff2a85" stroke-width="3.5" stroke-dasharray="110 42 75 55" opacity="0.88"/>
+            <circle class="spin-ccw" cx="130" cy="130" r="106" fill="none" stroke="#00e5ff" stroke-width="3.5" stroke-dasharray="90 50 130 40" opacity="0.88"/>
+            <circle class="spin-cw" cx="130" cy="130" r="95" fill="none" stroke="#ffe600" stroke-width="3" stroke-dasharray="60 45 95 55" opacity="0.82"/>
+            <circle class="spin-ccw" cx="130" cy="130" r="86" fill="none" stroke="#b84dff" stroke-width="2.5" stroke-dasharray="45 38 80 40" opacity="0.8"/>
+            <!-- Background track for countdown -->
+            <circle cx="130" cy="130" r="76" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="6"/>
+            <!-- Progress countdown ring -->
+            <circle id="progressRing" cx="130" cy="130" r="76" fill="none" stroke="#00e5ff" stroke-width="6"
+              stroke-linecap="round" transform="rotate(-90 130 130)"/>
+          </svg>
+
+          <button id="playBtn" class="play-btn" disabled>
+            <span class="icon" id="playIcon">▶</span>
+            <span class="label" id="timerLabel">30 mp</span>
+          </button>
+        </div>
+
+        <div class="controls-row">
+          <button id="replayBtn" class="btn" disabled>↺ Elölről</button>
+          <button id="continueBtn" class="btn" disabled>▶ Folytatás</button>
+        </div>
+
+        <button id="revealBtn" class="btn btn-accent" disabled>👁 Dal felfedése</button>
+
+        <div id="revealBox" class="reveal-box hidden">
+          <div class="reveal-artist" id="revArtist"></div>
+          <div class="reveal-year" id="revYear"></div>
+          <div class="reveal-title" id="revTitle"></div>
+          <div class="reveal-note" id="revNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Device selector -->
+    <section id="deviceCard" class="card hidden">
+      <div class="field">
+        <label for="deviceSelect">Lejátszási eszköz</label>
+        <div class="inline-row">
+          <select id="deviceSelect"></select>
+          <button id="refreshDevicesBtn" class="btn btn-sm" title="Eszközök frissítése">↻</button>
+        </div>
+        <p class="small-text" id="sdkStatus">
+          Ha telefonon nem jelenik meg a böngészős lejátszó, nyisd meg a Spotify appot, indíts el pillanatra bármit (vagy állítsd meg), majd nyomj a ↻ gombra.
+        </p>
+      </div>
+    </section>
+
+    <!-- Manual test / settings -->
+    <details id="settingsDetails" class="card">
+      <summary>Kézi teszt és beállítások <span>▾</span></summary>
+      <div class="field">
+        <label for="manualTrack">Spotify link / URI / Track ID</label>
+        <input id="manualTrack" type="text" placeholder="https://open.spotify.com/track/..." />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="manualStart">Kezdés (mp)</label>
+          <input id="manualStart" type="number" min="0" value="45" />
+        </div>
+        <div class="field">
+          <label for="manualDur">Hossz (mp)</label>
+          <input id="manualDur" type="number" min="5" max="180" value="30" />
+        </div>
+      </div>
+      <button id="loadManualBtn" class="btn" style="margin-top: 8px;">Betöltés tesztként</button>
+      <div class="inline-row" style="margin-top: 12px; justify-content: space-between;">
+        <button id="logoutBtn" class="btn btn-sm hidden">Kijelentkezés</button>
+        <button id="resetClientBtn" class="btn btn-sm">Client ID törlése</button>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BEÁLLÍTÁSOK — Írd be a saját Spotify App Client ID-dat (ha szeretnéd,
+    //    hogy QR-beolvasáskor ne kelljen kézzel megadni).
+    // =========================================================================
+    const DEFAULT_CLIENT_ID = ""; // pl. "9f8a7b6c5d4e3f2a1b0c..."
+
+    // =========================================================================
+    // 2. OPCIONÁLIS KÁRTYALISTA (?id=1 formátumú QR-kódokhoz)
+    //    A "date" / "artist" / "title" mezők opcionálisak: ha megadod őket,
+    //    a felfedésnél a te pontos első megjelenési dátumodat mutatja a program
+    //    a Spotify (sokszor remaster/válogatás) dátuma helyett!
+    // =========================================================================
+    const CARDS = {
+      "1": { trackId: "4uLU6hMCjMI75M1A2tKUQC", start: 43, dur: 30, artist: "Rick Astley", title: "Never Gonna Give You Up", date: "1987. július 27." },
+      "2": { trackId: "1BxfuPKGuaTgP7aM0Bbdwr", start: 51, dur: 30 }
+    };
+
+    const SCOPES = [
+      "streaming",
+      "user-read-email",
+      "user-read-private",
+      "user-read-playback-state",
+      "user-modify-playback-state"
+    ].join(" ");
+
+    const LS = {
+      clientId: "hs_client_id",
+      accessToken: "hs_access_token",
+      refreshToken: "hs_refresh_token",
+      expiresAt: "hs_expires_at",
+      verifier: "hs_pkce_verifier",
+      oauthState: "hs_oauth_state",
+      pendingQuery: "hs_pending_query",
+      deviceId: "hs_device_id"
+    };
+
+    // UI elemek
+    const el = (id) => document.getElementById(id);
+    const ui = {
+      authDot: el("authDot"),
+      authText: el("authText"),
+      fileWarn: el("fileWarn"),
+      msgBox: el("msgBox"),
+      loginCard: el("loginCard"),
+      clientIdGroup: el("clientIdGroup"),
+      clientIdInput: el("clientIdInput"),
+      redirectHint: el("redirectHint"),
+      loginBtn: el("loginBtn"),
+      playerCard: el("playerCard"),
+      cardBadge: el("cardBadge"),
+      ringWrap: el("ringWrap"),
+      progressRing: el("progressRing"),
+      playBtn: el("playBtn"),
+      playIcon: el("playIcon"),
+      timerLabel: el("timerLabel"),
+      replayBtn: el("replayBtn"),
+      continueBtn: el("continueBtn"),
+      revealBtn: el("revealBtn"),
+      revealBox: el("revealBox"),
+      revArtist: el("revArtist"),
+      revYear: el("revYear"),
+      revTitle: el("revTitle"),
+      revNote: el("revNote"),
+      deviceCard: el("deviceCard"),
+      deviceSelect: el("deviceSelect"),
+      refreshDevicesBtn: el("refreshDevicesBtn"),
+      sdkStatus: el("sdkStatus"),
+      settingsDetails: el("settingsDetails"),
+      manualTrack: el("manualTrack"),
+      manualStart: el("manualStart"),
+      manualDur: el("manualDur"),
+      loadManualBtn: el("loadManualBtn"),
+      logoutBtn: el("logoutBtn"),
+      resetClientBtn: el("resetClientBtn")
+    };
+
+    // Állapot
+    const RING_CIRC = 2 * Math.PI * ui.progressRing.r.baseVal.value;
+    ui.progressRing.style.strokeDasharray = `${RING_CIRC}`;
+    ui.progressRing.style.strokeDashoffset = "0";
+
+    let currentCard = null; // { trackId, startSec, durationSec, label, artist?, title?, date? }
+    let localDeviceId = null;
+    let selectedDeviceId = localStorage.getItem(LS.deviceId) || "";
+    let webPlayer = null;
+    let sdkLoaded = false;
+    let isPlaying = false;
+    let hasStartedCurrent = false;
+    let timerId = null;
+    let playStartTs = 0;
+
+    // Segédfüggvények
+    function getRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function getClientId() {
+      return (DEFAULT_CLIENT_ID || localStorage.getItem(LS.clientId) || "").trim();
+    }
+
+    function showMessage(text, type = "error") {
+      if (!text) {
+        ui.msgBox.classList.add("hidden");
+        return;
+      }
+      ui.msgBox.textContent = text;
+      ui.msgBox.className = "alert" + (type === "warn" ? " warn" : type === "info" ? " info" : "");
+    }
+
+    function extractTrackId(input) {
+      if (!input) return "";
+      const s = String(input).trim();
+      const uriMatch = s.match(/spotify:track:([A-Za-z0-9]+)/i);
+      if (uriMatch) return uriMatch[1];
+      const urlMatch = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]+)/i);
+      if (urlMatch) return urlMatch[1];
+      if (/^[A-Za-z0-9]{15,30}$/.test(s)) return s;
+      return "";
+    }
+
+    function parseCardFromQuery(searchStr) {
+      const p = new URLSearchParams(searchStr || "");
+      const cardId = p.get("id");
+      if (cardId && CARDS[cardId]) {
+        const c = CARDS[cardId];
+        const trackId = extractTrackId(c.trackId);
+        if (!trackId) return null;
+        return {
+          trackId,
+          startSec: Math.max(0, Number(c.start) || 0),
+          durationSec: Math.min(180, Math.max(5, Number(c.dur) || 30)),
+          label: `Kártya #${cardId}`,
+          artist: c.artist || "",
+          title: c.title || "",
+          date: c.date || ""
+        };
+      }
+      const rawTrack = p.get("t") || p.get("track");
+      const trackId = extractTrackId(rawTrack);
+      if (trackId) {
+        return {
+          trackId,
+          startSec: Math.max(0, Number(p.get("s") ?? p.get("start") ?? 0) || 0),
+          durationSec: Math.min(180, Math.max(5, Number(p.get("d") ?? p.get("dur") ?? 30) || 30)),
+          label: "Beolvasott kártya",
+          artist: "",
+          title: "",
+          date: ""
+        };
+      }
+      return null;
+    }
+
+    function setCard(card) {
+      stopSnippetUIOnly();
+      currentCard = card;
+      hasStartedCurrent = false;
+      ui.revealBox.classList.add("hidden");
+
+      if (!card) {
+        ui.cardBadge.textContent = "Nincs kiválasztott kártya (nyisd meg lejjebb a kézi tesztet)";
+        ui.timerLabel.textContent = "30 mp";
+        ui.progressRing.style.strokeDashoffset = "0";
+        ui.playBtn.disabled = true;
+        ui.replayBtn.disabled = true;
+        ui.continueBtn.disabled = true;
+        ui.revealBtn.disabled = true;
+        return;
+      }
+
+      ui.cardBadge.textContent = `${card.label} • ${card.durationSec} mp részlet`;
+      ui.timerLabel.textContent = `${card.durationSec} mp`;
+      ui.progressRing.style.strokeDashoffset = "0";
+      ui.playBtn.disabled = false;
+      ui.replayBtn.disabled = false;
+      ui.continueBtn.disabled = true;
+      ui.revealBtn.disabled = false;
+    }
+
+    // PKCE generálás
+    function randomString(len = 64) {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+      const values = crypto.getRandomValues(new Uint8Array(len));
+      return Array.from(values, (v) => chars[v % chars.length]).join("");
+    }
+
+    async function sha256(plain) {
+      const data = new TextEncoder().encode(plain);
+      return crypto.subtle.digest("SHA-256", data);
+    }
+
+    function base64Url(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/=/g, "")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_");
+    }
+
+    async function startLogin() {
+      const entered = ui.clientIdInput.value.trim();
+      if (DEFAULT_CLIENT_ID) {
+        localStorage.setItem(LS.clientId, DEFAULT_CLIENT_ID);
+      } else if (entered) {
+        localStorage.setItem(LS.clientId, entered);
+      }
+
+      const clientId = getClientId();
+      if (!clientId) {
+        showMessage("Add meg a Spotify App Client ID-ját a bejelentkezés előtt!");
+        return;
+      }
+
+      if (!window.crypto || !window.crypto.subtle) {
+        showMessage("A böngésző ezen a címen tiltja a PKCE titkosítást. Használj https:// vagy http://127.0.0.1 címet.");
+        return;
+      }
+
+      const verifier = randomString(64);
+      const challenge = base64Url(await sha256(verifier));
+      const state = randomString(16);
+
+      localStorage.setItem(LS.verifier, verifier);
+      localStorage.setItem(LS.oauthState, state);
+      if (window.location.search && !window.location.search.includes("code=")) {
+        localStorage.setItem(LS.pendingQuery, window.location.search);
+      }
+
+      const authUrl = new URL("https://accounts.spotify.com/authorize");
+      authUrl.search = new URLSearchParams({
+        client_id: clientId,
+        response_type: "code",
+        redirect_uri: getRedirectUri(),
+        scope: SCOPES,
+        state,
+        code_challenge_method: "S256",
+        code_challenge: challenge
+      }).toString();
+
+      window.location.href = authUrl.toString();
+    }
+
+    function saveTokens(data) {
+      localStorage.setItem(LS.accessToken, data.access_token);
+      if (data.refresh_token) {
+        localStorage.setItem(LS.refreshToken, data.refresh_token);
+      }
+      const expiresAt = Date.now() + ((data.expires_in || 3600) - 60) * 1000;
+      localStorage.setItem(LS.expiresAt, String(expiresAt));
+    }
+
+    function clearTokens() {
+      localStorage.removeItem(LS.accessToken);
+      localStorage.removeItem(LS.refreshToken);
+      localStorage.removeItem(LS.expiresAt);
+    }
+
+    async function handleOAuthCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("error");
+      const code = params.get("code");
+      const returnedState = params.get("state");
+
+      if (!err && !code) return;
+
+      const pending = localStorage.getItem(LS.pendingQuery) || "";
+      localStorage.removeItem(LS.pendingQuery);
+      window.history.replaceState({}, "", getRedirectUri() + pending);
+
+      if (err) {
+        showMessage(`Spotify bejelentkezési hiba: ${err}`);
+        return;
+      }
+
+      const expectedState = localStorage.getItem(LS.oauthState);
+      const verifier = localStorage.getItem(LS.verifier);
+      localStorage.removeItem(LS.oauthState);
+      localStorage.removeItem(LS.verifier);
+
+      if (!verifier || returnedState !== expectedState) {
+        showMessage("Biztonsági ellenőrzés sikertelen (state/PKCE eltérés). Próbáld újra a bejelentkezést.");
+        return;
+      }
+
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: getClientId(),
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: getRedirectUri(),
+          code_verifier: verifier
+        })
+      });
+
+      if (!res.ok) {
+        const body = await res.text();
+        showMessage(`Token csere sikertelen (${res.status}). Ellenőrizd a Client ID-t és a Redirect URI-t. ${body}`);
+        return;
+      }
+
+      saveTokens(await res.json());
+      showMessage("");
+    }
+
+    async function getValidToken() {
+      const token = localStorage.getItem(LS.accessToken);
+      const expiresAt = Number(localStorage.getItem(LS.expiresAt) || 0);
+      const refresh = localStorage.getItem(LS.refreshToken);
+
+      if (token && Date.now() < expiresAt) return token;
+      if (!refresh) return null;
+
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: getClientId(),
+          grant_type: "refresh_token",
+          refresh_token: refresh
+        })
+      });
+
+      if (!res.ok) {
+        clearTokens();
+        updateAuthUI(false);
+        return null;
+      }
+
+      const data = await res.json();
+      saveTokens(data);
+      return data.access_token;
+    }
+
+    async function spotifyFetch(url, options = {}, retried = false) {
+      const token = await getValidToken();
+      if (!token) {
+        updateAuthUI(false);
+        throw new Error("A Spotify-munkamenet lejárt. Jelentkezz be újra.");
+      }
+
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+
+      if (res.status === 401 && !retried) {
+        localStorage.setItem(LS.expiresAt, "0");
+        return spotifyFetch(url, options, true);
+      }
+
+      return res;
+    }
+
+    function updateAuthUI(loggedIn) {
+      if (loggedIn) {
+        ui.authDot.className = "dot ok";
+        ui.authText.textContent = "Csatlakoztatva";
+        ui.loginCard.classList.add("hidden");
+        ui.playerCard.classList.remove("hidden");
+        ui.deviceCard.classList.remove("hidden");
+        ui.logoutBtn.classList.remove("hidden");
+      } else {
+        ui.authDot.className = "dot err";
+        ui.authText.textContent = "Nincs belépve";
+        ui.loginCard.classList.remove("hidden");
+        ui.playerCard.classList.add("hidden");
+        ui.deviceCard.classList.add("hidden");
+        ui.logoutBtn.classList.add("hidden");
+        if (DEFAULT_CLIENT_ID) {
+          ui.clientIdGroup.classList.add("hidden");
+        }
+      }
+    }
+
+    // Eszközök + Web Playback SDK
+    async function refreshDevices() {
+      try {
+        const res = await spotifyFetch("https://api.spotify.com/v1/me/player/devices");
+        if (!res.ok) return;
+        const data = await res.json();
+        const devices = data.devices || [];
+
+        ui.deviceSelect.innerHTML = "";
+        if (devices.length === 0 && !localDeviceId) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Nincs aktív Spotify-eszköz";
+          ui.deviceSelect.appendChild(opt);
+          return;
+        }
+
+        let foundSelected = false;
+        for (const d of devices) {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          const isLocal = localDeviceId && d.id === localDeviceId;
+          opt.textContent = `${d.name} (${isLocal ? "ez a böngésző" : d.type})${d.is_active ? " • aktív" : ""}`;
+          if (d.id === selectedDeviceId) foundSelected = true;
+          ui.deviceSelect.appendChild(opt);
+        }
+
+        if (!foundSelected) {
+          if (localDeviceId && devices.some((d) => d.id === localDeviceId)) {
+            selectedDeviceId = localDeviceId;
+          } else {
+            const active = devices.find((d) => d.is_active) || devices[0];
+            selectedDeviceId = active ? active.id : "";
+          }
+          localStorage.setItem(LS.deviceId, selectedDeviceId);
+        }
+        ui.deviceSelect.value = selectedDeviceId;
+      } catch (e) {
+        showMessage(e.message);
+      }
+    }
+
+    function initWebPlaybackSDK() {
+      if (sdkLoaded) return;
+      sdkLoaded = true;
+
+      window.onSpotifyWebPlaybackSDKReady = () => {
+        try {
+          webPlayer = new Spotify.Player({
+            name: "Hitster Web Lejátszó",
+            getOAuthToken: async (cb) => {
+              const t = await getValidToken();
+              if (t) cb(t);
+            },
+            volume: 0.9
+          });
+
+          webPlayer.addListener("ready", ({ device_id }) => {
+            localDeviceId = device_id;
+            ui.sdkStatus.textContent = "A böngészős lejátszó készen áll. Telefonon szükség esetén választhatsz aktív Spotify appot is.";
+            refreshDevices();
+          });
+
+          webPlayer.addListener("not_ready", () => {
+            localDeviceId = null;
+          });
+
+          webPlayer.addListener("initialization_error", () => {
+            ui.sdkStatus.textContent = "Ez a böngésző nem támogatja a beépített lejátszót (pl. iOS Safari). Válaszd a Spotify appot a fenti listából!";
+          });
+
+          webPlayer.addListener("account_error", () => {
+            showMessage("A Spotify Web Playback SDK-hoz aktív Spotify Premium előfizetés szükséges.");
+          });
+
+          webPlayer.addListener("authentication_error", () => {
+            clearTokens();
+            updateAuthUI(false);
+          });
+
+          webPlayer.connect();
+        } catch (_) {
+          ui.sdkStatus.textContent = "Böngészős lejátszó nem indult el — válassz aktív Spotify appot a fenti listából.";
+        }
+      };
+
+      const script = document.createElement("script");
+      script.src = "https://sdk.scdn.co/spotify-player.js";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    // Lejátszás & 30 mp-es időzítő
+    function stopSnippetUIOnly() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      isPlaying = false;
+      ui.ringWrap.classList.remove("playing");
+      ui.playIcon.textContent = "▶";
+    }
+
+    async function pausePlayback() {
+      stopSnippetUIOnly();
+      if (!selectedDeviceId) return;
+      try {
+        await spotifyFetch(
+          `https://api.spotify.com/v1/me/player/pause?device_id=${encodeURIComponent(selectedDeviceId)}`,
+          { method: "PUT" }
+        );
+      } catch (_) {}
+      if (hasStartedCurrent) {
+        ui.continueBtn.disabled = false;
+      }
+    }
+
+    function startCountdown(durationSec) {
+      const totalMs = durationSec * 1000;
+      playStartTs = Date.now();
+      isPlaying = true;
+      ui.ringWrap.classList.add("playing");
+      ui.playIcon.textContent = "■";
+      ui.timerLabel.textContent = `${durationSec} mp`;
+      ui.progressRing.style.strokeDashoffset = "0";
+      ui.continueBtn.disabled = true;
+
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        const elapsed = Date.now() - playStartTs;
+        const frac = Math.min(1, elapsed / totalMs);
+        const remSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        ui.progressRing.style.strokeDashoffset = `${RING_CIRC * frac}`;
+        ui.timerLabel.textContent = `${remSec} mp`;
+
+        if (elapsed >= totalMs) {
+          pausePlayback();
+        }
+      }, 100);
+    }
+
+    async function playSnippetFromStart() {
+      if (!currentCard) return;
+      showMessage("");
+
+      // Mobil böngésző audio-feloldás a kattintás eseményen belül
+      if (webPlayer && selectedDeviceId === localDeviceId && typeof webPlayer.activateElement === "function") {
+        try { webPlayer.activateElement(); } catch (_) {}
+      }
+
+      if (!selectedDeviceId) {
+        await refreshDevices();
+      }
+      if (!selectedDeviceId) {
+        showMessage("Nem található aktív Spotify-eszköz. Nyisd meg a Spotify alkalmazást a telefonon vagy gépen, indíts el pillanatra egy dalt, majd frissíts (↻).");
+        return;
+      }
+
+      try {
+        const res = await spotifyFetch(
+          `https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(selectedDeviceId)}`,
+          {
+            method: "PUT",
+            body: JSON.stringify({
+              uris: [`spotify:track:${currentCard.trackId}`],
+              position_ms: Math.round(currentCard.startSec * 1000)
+            })
+          }
+        );
+
+        if (res.status === 204 || res.status === 200) {
+          hasStartedCurrent = true;
+          startCountdown(currentCard.durationSec);
+        } else if (res.status === 404) {
+          showMessage("A kiválasztott Spotify-eszköz nem elérhető. Nyisd meg a Spotify appot, és nyomj a ↻ frissítés gombra.");
+        } else if (res.status === 403) {
+          showMessage("A Spotify elutasította a lejátszást (403). Ehhez Spotify Premium fiók szükséges, vagy a dal régióban korlátozott.");
+        } else {
+          const txt = await res.text();
+          showMessage(`Lejátszási hiba (${res.status}): ${txt}`);
+        }
+      } catch (e) {
+        showMessage(e.message);
+      }
+    }
+
+    async function continueFullTrack() {
+      if (!currentCard || !selectedDeviceId) return;
+      if (webPlayer && selectedDeviceId === localDeviceId && typeof webPlayer.activateElement === "function") {
+        try { webPlayer.activateElement(); } catch (_) {}
+      }
+      try {
+        const res = await spotifyFetch(
+          `https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(selectedDeviceId)}`,
+          { method: "PUT" }
+        );
+        if (res.status === 204 || res.status === 200) {
+          isPlaying = true;
+          ui.ringWrap.classList.add("playing");
+          ui.playIcon.textContent = "■";
+          ui.timerLabel.textContent = "Teljes";
+          ui.progressRing.style.strokeDashoffset = "0";
+          ui.continueBtn.disabled = true;
+        }
+      } catch (e) {
+        showMessage(e.message);
+      }
+    }
+
+    async function revealAnswer() {
+      if (!currentCard) return;
+      try {
+        let artist = currentCard.artist;
+        let title = currentCard.title;
+        let dateText = currentCard.date;
+        let note = "A kártyalistában megadott első megjelenési dátum.";
+
+        if (!artist || !title || !dateText) {
+          const res = await spotifyFetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(currentCard.trackId)}`);
+          if (!res.ok) {
+            showMessage(`Nem sikerült lekérni a dal adatait (${res.status}).`);
+            return;
+          }
+          const data = await res.json();
+          if (!artist) artist = (data.artists || []).map((a) => a.name).join(", ");
+          if (!title) title = data.name || "";
+          if (!dateText) {
+            dateText = (data.album && data.album.release_date) || "Ismeretlen";
+            note = "Spotify albumkiadás (az eredeti első megjelenés a kártyán eltérhet).";
+          }
+        }
+
+        ui.revArtist.textContent = artist;
+        ui.revYear.textContent = dateText;
+        ui.revTitle.textContent = title;
+        ui.revNote.textContent = note;
+        ui.revealBox.classList.remove("hidden");
+      } catch (e) {
+        showMessage(e.message);
+      }
+    }
+
+    // Eseménykezelők
+    ui.loginBtn.addEventListener("click", startLogin);
+    ui.playBtn.addEventListener("click", () => {
+      if (isPlaying) pausePlayback();
+      else playSnippetFromStart();
+    });
+    ui.replayBtn.addEventListener("click", () => playSnippetFromStart());
+    ui.continueBtn.addEventListener("click", continueFullTrack);
+    ui.revealBtn.addEventListener("click", revealAnswer);
+
+    ui.deviceSelect.addEventListener("change", () => {
+      selectedDeviceId = ui.deviceSelect.value;
+      localStorage.setItem(LS.deviceId, selectedDeviceId);
+    });
+    ui.refreshDevicesBtn.addEventListener("click", refreshDevices);
+
+    ui.loadManualBtn.addEventListener("click", () => {
+      const trackId = extractTrackId(ui.manualTrack.value);
+      if (!trackId) {
+        showMessage("Érvénytelen Spotify link vagy Track ID.");
+        return;
+      }
+      const startSec = Math.max(0, Number(ui.manualStart.value) || 0);
+      const durationSec = Math.min(180, Math.max(5, Number(ui.manualDur.value) || 30));
+      showMessage("");
+      setCard({ trackId, startSec, durationSec, label: "Teszt kártya", artist: "", title: "", date: "" });
+      ui.settingsDetails.open = false;
+    });
+
+    ui.logoutBtn.addEventListener("click", () => {
+      stopSnippetUIOnly();
+      clearTokens();
+      updateAuthUI(false);
+    });
+
+    ui.resetClientBtn.addEventListener("click", () => {
+      localStorage.removeItem(LS.clientId);
+      clearTokens();
+      ui.clientIdInput.value = "";
+      updateAuthUI(false);
+      showMessage("Client ID törölve.", "info");
+    });
+
+    // Indítás
+    (async function init() {
+      if (window.location.protocol === "file:") {
+        ui.fileWarn.classList.remove("hidden");
+      }
+
+      ui.redirectHint.textContent = getRedirectUri();
+      ui.clientIdInput.value = DEFAULT_CLIENT_ID || localStorage.getItem(LS.clientId) || "";
+
+      await handleOAuthCallback();
+
+      const token = await getValidToken();
+      updateAuthUI(Boolean(token));
+
+      const cardFromUrl = parseCardFromQuery(window.location.search);
+      setCard(cardFromUrl);
+      if (!cardFromUrl) {
+        ui.settingsDetails.open = true;
+      }
+
+      if (token) {
+        initWebPlaybackSDK();
+        await refreshDevices();
+      }
+    })();
+  </script>
+</body>
+</html>
