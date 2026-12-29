@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hu">
-<head>
+<head><script type='text/javascript' nonce='TLA1VIXqG4LIxaIFnOk8Sw==' src='https://contribution.usercontent.google.com/6HmbiryTnEMhfRZWe4jP7TSKpFfaY5iKENNVYwq0DicYu09XE5DuTYZbY7MJnj_uvzECuxQ0VVaiS6Z3edahCXRG9TRJejrhx8yzzJdtonCyW4aDqxxcGhxhQDxyMJ1MSi8CtD_UpcyzR2-pix9A88A8AByks0xZvpewHTw5JLlxAsROZj_rpSKQM_g4V126qUgfoYHfpWvpCrsok8-4auw0T8XnxvpR0ZvORHDB2UMXhZrJgR2OxOMeGC_x4XUb5ai7t6-FgiYViCDJraJNGTEMDb2OvUAlDRa3QNHrzXnYKG7zxlFfXIdwBNWfLPky8IAoEqo5miANastEiSBxpfwnImRs6opT3DoO3mvRYJKGPjO2-sNkEr0-5H0yA_G2WOkpnclMBOkV8rlorRYMkNL76bcMDTdcDhY-qkBf73CHkFfJkOsJLBkjay-499ipDi4Lz3RKsi7clx6MicQDMd41IY36wBs6XqrDa4DMELqJ8twknqeduxmTF5_3sV3bSi70ZFPRu6Pp_c2bCaAIHhBouTMbjDz7C_IkXp2fUJamTtL5sVP8dU9E88TWFjwwJNZ-ni1zXro4U2qeiOfKQ4IClSRM5VCRJ0Huk7poo1q3Q7dGTFPOD9GsuYhVEQG-e_D93wsq2bk3jGKpTIMT0N8YJrL508H0PUKGvYZ06C_VLsYzRqp_k9Cdz6XnMH29rEEZdbfXgHaTn2k8kA'></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hitster Saját Lejátszó</title>
@@ -112,7 +112,6 @@
 
     .hidden { display: none !important; }
 
-    /* Neon ring player */
     .stage {
       display: flex;
       flex-direction: column;
@@ -172,10 +171,11 @@
     }
 
     .card-badge {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 600;
       color: var(--muted);
       letter-spacing: 0.04em;
+      text-align: center;
     }
 
     .controls-row {
@@ -185,9 +185,7 @@
       width: 100%;
     }
 
-    button, select, input {
-      font: inherit;
-    }
+    button, select, input { font: inherit; }
 
     .btn {
       width: 100%;
@@ -264,9 +262,10 @@
       border: 1px solid rgba(255,255,255,0.16);
       text-align: center;
     }
-    .reveal-artist { font-size: 0.95rem; color: var(--cyan); font-weight: 700; }
-    .reveal-year { font-size: 2.2rem; font-weight: 900; margin: 6px 0; letter-spacing: 0.03em; }
-    .reveal-title { font-size: 1.05rem; font-style: italic; }
+    .reveal-artist { font-size: 0.98rem; color: var(--cyan); font-weight: 700; }
+    .reveal-year { font-size: 2.35rem; font-weight: 900; margin: 4px 0 0; letter-spacing: 0.03em; line-height: 1.05; }
+    .reveal-date { font-size: 0.92rem; color: var(--yellow); font-weight: 600; margin-bottom: 8px; }
+    .reveal-title { font-size: 1.08rem; font-style: italic; }
     .reveal-note { font-size: 0.74rem; color: var(--muted); margin-top: 8px; }
 
     details summary {
@@ -293,6 +292,25 @@
       word-break: break-all;
       color: var(--cyan);
     }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0.8;
+    }
+    .sp-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1db954;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -306,7 +324,7 @@
     </header>
 
     <div id="fileWarn" class="alert warn hidden">
-      A fájl <strong>file://</strong> útvonalról nyílt meg. A Spotify-bejelentkezés (PKCE) csak <strong>https://</strong> tárhelyen (pl. GitHub Pages, Netlify) vagy helyi szerveren (<strong>http://127.0.0.1:...</strong>) működik.
+      A fájl <strong>file://</strong> útvonalról nyílt meg. A Spotify-bejelentkezés (PKCE) csak <strong>https://</strong> tárhelyen vagy helyi szerveren (<strong>http://127.0.0.1:...</strong>) működik.
     </div>
 
     <div id="msgBox" class="alert hidden"></div>
@@ -327,18 +345,15 @@
     <!-- Main Player Stage -->
     <section id="playerCard" class="card hidden">
       <div class="stage">
-        <div class="card-badge" id="cardBadge">Válassz kártyát vagy olvass be QR-kódot</div>
+        <div class="card-badge" id="cardBadge">Olvass be egy QR-kódot a kártyáról</div>
 
         <div class="ring-wrap" id="ringWrap">
           <svg viewBox="0 0 260 260" aria-hidden="true">
-            <!-- Decorative Hitster-style neon arcs -->
             <circle class="spin-cw" cx="130" cy="130" r="118" fill="none" stroke="#ff2a85" stroke-width="3.5" stroke-dasharray="110 42 75 55" opacity="0.88"/>
             <circle class="spin-ccw" cx="130" cy="130" r="106" fill="none" stroke="#00e5ff" stroke-width="3.5" stroke-dasharray="90 50 130 40" opacity="0.88"/>
             <circle class="spin-cw" cx="130" cy="130" r="95" fill="none" stroke="#ffe600" stroke-width="3" stroke-dasharray="60 45 95 55" opacity="0.82"/>
             <circle class="spin-ccw" cx="130" cy="130" r="86" fill="none" stroke="#b84dff" stroke-width="2.5" stroke-dasharray="45 38 80 40" opacity="0.8"/>
-            <!-- Background track for countdown -->
             <circle cx="130" cy="130" r="76" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="6"/>
-            <!-- Progress countdown ring -->
             <circle id="progressRing" cx="130" cy="130" r="76" fill="none" stroke="#00e5ff" stroke-width="6"
               stroke-linecap="round" transform="rotate(-90 130 130)"/>
           </svg>
@@ -359,6 +374,7 @@
         <div id="revealBox" class="reveal-box hidden">
           <div class="reveal-artist" id="revArtist"></div>
           <div class="reveal-year" id="revYear"></div>
+          <div class="reveal-date" id="revDate"></div>
           <div class="reveal-title" id="revTitle"></div>
           <div class="reveal-note" id="revNote"></div>
         </div>
@@ -382,6 +398,15 @@
     <!-- Manual test / settings -->
     <details id="settingsDetails" class="card">
       <summary>Kézi teszt és beállítások <span>▾</span></summary>
+      <p class="small-text" style="margin-top:0; margin-bottom:12px;" id="deckStatus"></p>
+      <div class="field">
+        <label for="manualCardId">Kártya sorszáma (1–60, spoilermentes)</label>
+        <div class="inline-row">
+          <input id="manualCardId" type="number" min="1" max="60" placeholder="pl. 12" />
+          <button id="loadCardIdBtn" class="btn btn-sm">Betöltés</button>
+        </div>
+      </div>
+      <hr style="border:none; border-top:1px solid rgba(255,255,255,0.08); margin:12px 0;" />
       <div class="field">
         <label for="manualTrack">Spotify link / URI / Track ID</label>
         <input id="manualTrack" type="text" placeholder="https://open.spotify.com/track/..." />
@@ -396,31 +421,43 @@
           <input id="manualDur" type="number" min="5" max="180" value="30" />
         </div>
       </div>
-      <button id="loadManualBtn" class="btn" style="margin-top: 8px;">Betöltés tesztként</button>
-      <div class="inline-row" style="margin-top: 12px; justify-content: space-between;">
+      <button id="loadManualBtn" class="btn" style="margin-top: 8px;">Egyedi dal betöltése</button>
+      <div class="inline-row" style="margin-top: 12px; justify-content: space-between; flex-wrap: wrap;">
+        <button id="clearCacheBtn" class="btn btn-sm">Dal-gyorsítótár törlése</button>
         <button id="logoutBtn" class="btn btn-sm hidden">Kijelentkezés</button>
         <button id="resetClientBtn" class="btn btn-sm">Client ID törlése</button>
       </div>
     </details>
+
+    <footer>
+      <span class="sp-dot"></span>
+      <span>Lejátszás: Spotify Premium Web API</span>
+    </footer>
   </main>
 
   <script>
     // =========================================================================
-    // 1. BEÁLLÍTÁSOK — Írd be a saját Spotify App Client ID-dat (ha szeretnéd,
-    //    hogy QR-beolvasáskor ne kelljen kézzel megadni).
+    // 1. OPCIONÁLIS: Írd be ide a saját Spotify App Client ID-dat, hogy
+    //    másik telefonon megnyitva se kelljen újra begépelni.
     // =========================================================================
-    const DEFAULT_CLIENT_ID = ""; // pl. "9f8a7b6c5d4e3f2a1b0c..."
+    const DEFAULT_CLIENT_ID = "";
 
     // =========================================================================
-    // 2. OPCIONÁLIS KÁRTYALISTA (?id=1 formátumú QR-kódokhoz)
-    //    A "date" / "artist" / "title" mezők opcionálisak: ha megadod őket,
-    //    a felfedésnél a te pontos első megjelenési dátumodat mutatja a program
-    //    a Spotify (sokszor remaster/válogatás) dátuma helyett!
+    // 2. SPOILERMENTES KÁRTYAPAKLI (60 kártya, Base64 kódolva)
     // =========================================================================
-    const CARDS = {
-      "1": { trackId: "4uLU6hMCjMI75M1A2tKUQC", start: 43, dur: 30, artist: "Rick Astley", title: "Never Gonna Give You Up", date: "1987. július 27." },
-      "2": { trackId: "1BxfuPKGuaTgP7aM0Bbdwr", start: 51, dur: 30 }
-    };
+    const CARDS_B64 = "eyIxIjp7ImEiOiJPbmVSZXB1YmxpYyIsInQiOiJDb3VudGluZyBTdGFycyIsInkiOiIyMDEzIiwiZCI6Im3DoXJjaXVzIDIyLiIsInMiOjUyLCJkdXIiOjMwLCJxIjoiT25lUmVwdWJsaWMgQ291bnRpbmcgU3RhcnMifSwiMiI6eyJhIjoiQmFja3N0cmVldCBCb3lzIiwidCI6IkkgV2FudCBJdCBUaGF0IFdheSIsInkiOiIxOTk5IiwiZCI6IsOhcHJpbGlzIDEyLiIsInMiOjQ4LCJkdXIiOjMwLCJxIjoiQmFja3N0cmVldCBCb3lzIEkgV2FudCBJdCBUaGF0IFdheSJ9LCIzIjp7ImEiOiJBQy9EQyIsInQiOiJCYWNrIGluIEJsYWNrIiwieSI6IjE5ODAiLCJkIjoiasO6bGl1cyAyNS4iLCJzIjozMiwiZHVyIjozMCwicSI6IkFDL0RDIEJhY2sgaW4gQmxhY2sifSwiNCI6eyJhIjoiU3BpY2UgR2lybHMiLCJ0IjoiV2FubmFiZSIsInkiOiIxOTk2IiwiZCI6ImrDumxpdXMgOC4iLCJzIjozNiwiZHVyIjozMCwicSI6IlNwaWNlIEdpcmxzIFdhbm5hYmUifSwiNSI6eyJhIjoiRHVhIExpcGEiLCJ0IjoiTGV2aXRhdGluZyIsInkiOiIyMDIwIiwiZCI6Im3DoXJjaXVzIDI3LiIsInMiOjQyLCJkdXIiOjMwLCJxIjoiRHVhIExpcGEgTGV2aXRhdGluZyJ9LCI2Ijp7ImEiOiJCZXlvbmPDqSAoZmVhdC4gSmF5LVopIiwidCI6IkNyYXp5IGluIExvdmUiLCJ5IjoiMjAwMyIsImQiOiJtw6FqdXMgMTguIiwicyI6NDYsImR1ciI6MzAsInEiOiJCZXlvbmNlIENyYXp5IEluIExvdmUifSwiNyI6eyJhIjoiSW1hZ2luZSBEcmFnb25zIiwidCI6IkJlbGlldmVyIiwieSI6IjIwMTciLCJkIjoiZmVicnXDoXIgMS4iLCJzIjozOCwiZHVyIjozMCwicSI6IkltYWdpbmUgRHJhZ29ucyBCZWxpZXZlciJ9LCI4Ijp7ImEiOiJNYWRvbm5hIiwidCI6Ikh1bmcgVXAiLCJ5IjoiMjAwNSIsImQiOiJva3TDs2JlciAxNy4iLCJzIjo1NCwiZHVyIjozMCwicSI6Ik1hZG9ubmEgSHVuZyBVcCJ9LCI5Ijp7ImEiOiJBemFocmlhaCIsInQiOiJGb3VyIE1vb2RzIiwieSI6IjIwMjIiLCJkIjoiIiwicyI6NDQsImR1ciI6MzAsInEiOiJBemFocmlhaCBGb3VyIE1vb2RzIn0sIjEwIjp7ImEiOiJNaWxleSBDeXJ1cyIsInQiOiJGbG93ZXJzIiwieSI6IjIwMjMiLCJkIjoiamFudcOhciAxMi4iLCJzIjo0MiwiZHVyIjozMCwicSI6Ik1pbGV5IEN5cnVzIEZsb3dlcnMifSwiMTEiOnsiYSI6IkJTVyIsInQiOiJZYWF5IiwieSI6IjIwMTkiLCJkIjoiIiwicyI6NDAsImR1ciI6MzAsInEiOiJCU1cgWWFheSJ9LCIxMiI6eyJhIjoiTWljaGFlbCBKYWNrc29uIiwidCI6IkJsYWNrIG9yIFdoaXRlIiwieSI6IjE5OTEiLCJkIjoibm92ZW1iZXIgMTEuIiwicyI6NjYsImR1ciI6MzAsInEiOiJNaWNoYWVsIEphY2tzb24gQmxhY2sgb3IgV2hpdGUifSwiMTMiOnsiYSI6IkxhZHkgR2FnYSIsInQiOiJCYWQgUm9tYW5jZSIsInkiOiIyMDA5IiwiZCI6Im9rdMOzYmVyIDIzLiIsInMiOjU0LCJkdXIiOjMwLCJxIjoiTGFkeSBHYWdhIEJhZCBSb21hbmNlIn0sIjE0Ijp7ImEiOiJEenPDumRsw7MiLCJ0IjoiTGVqIiwieSI6IjIwMjAiLCJkIjoiIiwicyI6NDQsImR1ciI6MzAsInEiOiJEenPDumRsw7MgTGVqIn0sIjE1Ijp7ImEiOiJOaXJ2YW5hIiwidCI6IlNtZWxscyBMaWtlIFRlZW4gU3Bpcml0IiwieSI6IjE5OTEiLCJkIjoic3plcHRlbWJlciAxMC4iLCJzIjo0OCwiZHVyIjozMCwicSI6Ik5pcnZhbmEgU21lbGxzIExpa2UgVGVlbiBTcGlyaXQifSwiMTYiOnsiYSI6IkJldG9uLkhvZmkiLCJ0IjoiQmFnaXJhIiwieSI6IjIwMjIiLCJkIjoiIiwicyI6NDIsImR1ciI6MzAsInEiOiJCZXRvbi5Ib2ZpIEJhZ2lyYSJ9LCIxNyI6eyJhIjoiQ29sZHBsYXkiLCJ0IjoiQSBTa3kgRnVsbCBvZiBTdGFycyIsInkiOiIyMDE0IiwiZCI6Im3DoWp1cyAyLiIsInMiOjU0LCJkdXIiOjMwLCJxIjoiQ29sZHBsYXkgQSBTa3kgRnVsbCBvZiBTdGFycyJ9LCIxOCI6eyJhIjoiTcOlbmVza2luIiwidCI6IkkgV0FOTkEgQkUgWU9VUiBTTEFWRSIsInkiOiIyMDIxIiwiZCI6Im3DoXJjaXVzIDE5LiIsInMiOjM2LCJkdXIiOjMwLCJxIjoiTWFuZXNraW4gSSBXQU5OQSBCRSBZT1VSIFNMQVZFIn0sIjE5Ijp7ImEiOiJBQy9EQyIsInQiOiJUaHVuZGVyc3RydWNrIiwieSI6IjE5OTAiLCJkIjoic3plcHRlbWJlciAxMC4iLCJzIjozOCwiZHVyIjozMCwicSI6IkFDL0RDIFRodW5kZXJzdHJ1Y2sifSwiMjAiOnsiYSI6IkVkIFNoZWVyYW4iLCJ0IjoiU2hhcGUgb2YgWW91IiwieSI6IjIwMTciLCJkIjoiamFudcOhciA2LiIsInMiOjQ2LCJkdXIiOjMwLCJxIjoiRWQgU2hlZXJhbiBTaGFwZSBvZiBZb3UifSwiMjEiOnsiYSI6Ikd1bnMgTicgUm9zZXMiLCJ0IjoiU3dlZXQgQ2hpbGQgbycgTWluZSIsInkiOiIxOTg3IiwiZCI6ImrDumxpdXMgMjEuIiwicyI6NTYsImR1ciI6MzAsInEiOiJHdW5zIE4gUm9zZXMgU3dlZXQgQ2hpbGQgTyBNaW5lIn0sIjIyIjp7ImEiOiJUaGUgV2Vla25kIiwidCI6IkNhbid0IEZlZWwgTXkgRmFjZSIsInkiOiIyMDE1IiwiZCI6ImrDum5pdXMgOC4iLCJzIjo0NCwiZHVyIjozMCwicSI6IlRoZSBXZWVrbmQgQ2FudCBGZWVsIE15IEZhY2UifSwiMjMiOnsiYSI6IlRheWxvciBTd2lmdCIsInQiOiJMb3ZlIFN0b3J5IiwieSI6IjIwMDgiLCJkIjoic3plcHRlbWJlciAxNS4iLCJzIjo1MiwiZHVyIjozMCwicSI6IlRheWxvciBTd2lmdCBMb3ZlIFN0b3J5In0sIjI0Ijp7ImEiOiJUYW5rY3NhcGRhIiwidCI6Ik1lbm55b3JzesOhZyB0b3VyaXN0IiwieSI6IjIwMDEiLCJkIjoiIiwicyI6NTIsImR1ciI6MzAsInEiOiJUYW5rY3NhcGRhIE1lbm55b3JzesOhZyB0b3VyaXN0In0sIjI1Ijp7ImEiOiJOZW90b24gRmFtw61saWEiLCJ0IjoiMjIwIGZlbGV0dCIsInkiOiIxOTgzIiwiZCI6IiIsInMiOjQ4LCJkdXIiOjMwLCJxIjoiTmVvdG9uIEZhbcOtbGlhIDIyMCBmZWxldHQifSwiMjYiOnsiYSI6IkFkZWxlIiwidCI6IlJvbGxpbmcgaW4gdGhlIERlZXAiLCJ5IjoiMjAxMCIsImQiOiJub3ZlbWJlciAyOS4iLCJzIjo1NCwiZHVyIjozMCwicSI6IkFkZWxlIFJvbGxpbmcgaW4gdGhlIERlZXAifSwiMjciOnsiYSI6IkNvbGRwbGF5IiwidCI6IlllbGxvdyIsInkiOiIyMDAwIiwiZCI6ImrDum5pdXMgMjYuIiwicyI6NDQsImR1ciI6MzAsInEiOiJDb2xkcGxheSBZZWxsb3cifSwiMjgiOnsiYSI6IlNhYnJpbmEgQ2FycGVudGVyIiwidCI6IkVzcHJlc3NvIiwieSI6IjIwMjQiLCJkIjoiw6FwcmlsaXMgMTEuIiwicyI6MzgsImR1ciI6MzAsInEiOiJTYWJyaW5hIENhcnBlbnRlciBFc3ByZXNzbyJ9LCIyOSI6eyJhIjoiQXphaHJpYWgiLCJ0IjoiaW50cm92ZXJ0w6FsdCBkYWwiLCJ5IjoiMjAyMyIsImQiOiIiLCJzIjo0NiwiZHVyIjozMCwicSI6IkF6YWhyaWFoIGludHJvdmVydMOhbHQgZGFsIn0sIjMwIjp7ImEiOiJFbWluZW0iLCJ0IjoiTG9zZSBZb3Vyc2VsZiIsInkiOiIyMDAyIiwiZCI6Im9rdMOzYmVyIDI4LiIsInMiOjY4LCJkdXIiOjMwLCJxIjoiRW1pbmVtIExvc2UgWW91cnNlbGYifSwiMzEiOnsiYSI6IkJpbGxpZSBFaWxpc2giLCJ0IjoiYmFkIGd1eSIsInkiOiIyMDE5IiwiZCI6Im3DoXJjaXVzIDI5LiIsInMiOjM2LCJkdXIiOjMwLCJxIjoiQmlsbGllIEVpbGlzaCBiYWQgZ3V5In0sIjMyIjp7ImEiOiJMYWR5IEdhZ2EgJiBCcmFkbGV5IENvb3BlciIsInQiOiJTaGFsbG93IiwieSI6IjIwMTgiLCJkIjoic3plcHRlbWJlciAyNy4iLCJzIjo2MiwiZHVyIjozMCwicSI6IkxhZHkgR2FnYSBCcmFkbGV5IENvb3BlciBTaGFsbG93In0sIjMzIjp7ImEiOiJXaGl0bmV5IEhvdXN0b24iLCJ0IjoiSSBXYW5uYSBEYW5jZSB3aXRoIFNvbWVib2R5IiwieSI6IjE5ODciLCJkIjoibcOhanVzIDIuIiwicyI6NTIsImR1ciI6MzAsInEiOiJXaGl0bmV5IEhvdXN0b24gSSBXYW5uYSBEYW5jZSB3aXRoIFNvbWVib2R5In0sIjM0Ijp7ImEiOiJNYXJvb24gNSIsInQiOiJUaGlzIExvdmUiLCJ5IjoiMjAwMiIsImQiOiJqw7puaXVzIDI1LiIsInMiOjQyLCJkdXIiOjMwLCJxIjoiTWFyb29uIDUgVGhpcyBMb3ZlIn0sIjM1Ijp7ImEiOiJKdXN0aW4gQmllYmVyIChmZWF0LiBMdWRhY3JpcykiLCJ0IjoiQmFieSIsInkiOiIyMDEwIiwiZCI6ImphbnXDoXIgMTguIiwicyI6NDIsImR1ciI6MzAsInEiOiJKdXN0aW4gQmllYmVyIEJhYnkifSwiMzYiOnsiYSI6IkthdHkgUGVycnkiLCJ0IjoiSSBLaXNzZWQgYSBHaXJsIiwieSI6IjIwMDgiLCJkIjoiw6FwcmlsaXMgMjguIiwicyI6MzgsImR1ciI6MzAsInEiOiJLYXR5IFBlcnJ5IEkgS2lzc2VkIEEgR2lybCJ9LCIzNyI6eyJhIjoiTWVocmluZ2VyIiwidCI6IlN6YXIgYXogw6lsZXQiLCJ5IjoiMjAyMiIsImQiOiIiLCJzIjozNiwiZHVyIjozMCwicSI6Ik1laHJpbmdlciBTemFyIGF6IMOpbGV0In0sIjM4Ijp7ImEiOiJPbmUgRGlyZWN0aW9uIiwidCI6IldoYXQgTWFrZXMgWW91IEJlYXV0aWZ1bCIsInkiOiIyMDExIiwiZCI6InN6ZXB0ZW1iZXIgMTEuIiwicyI6NDQsImR1ciI6MzAsInEiOiJPbmUgRGlyZWN0aW9uIFdoYXQgTWFrZXMgWW91IEJlYXV0aWZ1bCJ9LCIzOSI6eyJhIjoiUmloYW5uYSAoZmVhdC4gSmF5LVopIiwidCI6IlVtYnJlbGxhIiwieSI6IjIwMDciLCJkIjoibcOhcmNpdXMgMjkuIiwicyI6NTYsImR1ciI6MzAsInEiOiJSaWhhbm5hIFVtYnJlbGxhIn0sIjQwIjp7ImEiOiJCb24gSm92aSIsInQiOiJMaXZpbicgb24gYSBQcmF5ZXIiLCJ5IjoiMTk4NiIsImQiOiJhdWd1c3p0dXMgMTguIiwicyI6NjgsImR1ciI6MzAsInEiOiJCb24gSm92aSBMaXZpbiBvbiBhIFByYXllciJ9LCI0MSI6eyJhIjoiUXVlZW4iLCJ0IjoiUmFkaW8gR2EgR2EiLCJ5IjoiMTk4NCIsImQiOiJqYW51w6FyIDIzLiIsInMiOjYyLCJkdXIiOjMwLCJxIjoiUXVlZW4gUmFkaW8gR2EgR2EifSwiNDIiOnsiYSI6Ik9saXZpYSBSb2RyaWdvIiwidCI6ImRyaXZlcnMgbGljZW5zZSIsInkiOiIyMDIxIiwiZCI6ImphbnXDoXIgOC4iLCJzIjo1MiwiZHVyIjozMCwicSI6Ik9saXZpYSBSb2RyaWdvIGRyaXZlcnMgbGljZW5zZSJ9LCI0MyI6eyJhIjoiVGF5bG9yIFN3aWZ0IiwidCI6IkFudGktSGVybyIsInkiOiIyMDIyIiwiZCI6Im9rdMOzYmVyIDIxLiIsInMiOjQ0LCJkdXIiOjMwLCJxIjoiVGF5bG9yIFN3aWZ0IEFudGktSGVybyJ9LCI0NCI6eyJhIjoiQnllQWxleCIsInQiOiJLZWR2ZXNlbSIsInkiOiIyMDEyIiwiZCI6IiIsInMiOjQyLCJkdXIiOjMwLCJxIjoiQnllQWxleCBLZWR2ZXNlbSJ9LCI0NSI6eyJhIjoiQXZpY2lpIiwidCI6Ildha2UgTWUgVXAiLCJ5IjoiMjAxMyIsImQiOiJqw7puaXVzIDE3LiIsInMiOjU2LCJkdXIiOjMwLCJxIjoiQXZpY2lpIFdha2UgTWUgVXAifSwiNDYiOnsiYSI6Ik1pY2hhZWwgSmFja3NvbiIsInQiOiJCaWxsaWUgSmVhbiIsInkiOiIxOTgyIiwiZCI6Im5vdmVtYmVyIDMwLiIsInMiOjU4LCJkdXIiOjMwLCJxIjoiTWljaGFlbCBKYWNrc29uIEJpbGxpZSBKZWFuIn0sIjQ3Ijp7ImEiOiJNYW51ZWwiLCJ0IjoiTWVzc3ppcsWRbCBqw7Z0dGVtIiwieSI6IjIwMTkiLCJkIjoiIiwicyI6MzgsImR1ciI6MzAsInEiOiJNYW51ZWwgTWVzc3ppcsWRbCBqw7Z0dGVtIn0sIjQ4Ijp7ImEiOiJNYWRvbm5hIiwidCI6Ikxpa2UgYSBQcmF5ZXIiLCJ5IjoiMTk4OSIsImQiOiJtw6FyY2l1cyAzLiIsInMiOjU0LCJkdXIiOjMwLCJxIjoiTWFkb25uYSBMaWtlIGEgUHJheWVyIn0sIjQ5Ijp7ImEiOiJTaGF3biBNZW5kZXMiLCJ0IjoiVHJlYXQgWW91IEJldHRlciIsInkiOiIyMDE2IiwiZCI6ImrDum5pdXMgMy4iLCJzIjo0MiwiZHVyIjozMCwicSI6IlNoYXduIE1lbmRlcyBUcmVhdCBZb3UgQmV0dGVyIn0sIjUwIjp7ImEiOiJBcmlhbmEgR3JhbmRlIiwidCI6InRoYW5rIHUsIG5leHQiLCJ5IjoiMjAxOCIsImQiOiJub3ZlbWJlciAzLiIsInMiOjQ0LCJkdXIiOjMwLCJxIjoiQXJpYW5hIEdyYW5kZSB0aGFuayB1IG5leHQifSwiNTEiOnsiYSI6IkJhZCBCdW5ueSIsInQiOiJEdE1GIiwieSI6IjIwMjUiLCJkIjoiamFudcOhciA1LiIsInMiOjUyLCJkdXIiOjMwLCJxIjoiQmFkIEJ1bm55IER0TUYifSwiNTIiOnsiYSI6Ik9hc2lzIiwidCI6IldvbmRlcndhbGwiLCJ5IjoiMTk5NSIsImQiOiJva3TDs2JlciAyLiIsInMiOjQ2LCJkdXIiOjMwLCJxIjoiT2FzaXMgV29uZGVyd2FsbCJ9LCI1MyI6eyJhIjoiQnJ1bm8gTWFycyIsInQiOiJMb2NrZWQgT3V0IG9mIEhlYXZlbiIsInkiOiIyMDEyIiwiZCI6Im9rdMOzYmVyIDEuIiwicyI6NDgsImR1ciI6MzAsInEiOiJCcnVubyBNYXJzIExvY2tlZCBPdXQgb2YgSGVhdmVuIn0sIjU0Ijp7ImEiOiJCaWxsaWUgRWlsaXNoIiwidCI6IkJJUkRTIE9GIEEgRkVBVEhFUiIsInkiOiIyMDI0IiwiZCI6Im3DoWp1cyAxNy4iLCJzIjo0OCwiZHVyIjozMCwicSI6IkJpbGxpZSBFaWxpc2ggQklSRFMgT0YgQSBGRUFUSEVSIn0sIjU1Ijp7ImEiOiJUYW5rY3NhcGRhIiwidCI6IkV6IGF6IGEgaMOheiIsInkiOiIxOTk1IiwiZCI6IiIsInMiOjQ0LCJkdXIiOjMwLCJxIjoiVGFua2NzYXBkYSBFeiBheiBhIGjDoXoifSwiNTYiOnsiYSI6IlF1aW1ieSIsInQiOiJNb3N0IG3DumxpayBwb250b3NhbiIsInkiOiIyMDA1IiwiZCI6IiIsInMiOjUyLCJkdXIiOjMwLCJxIjoiUXVpbWJ5IE1vc3QgbcO6bGlrIHBvbnRvc2FuIn0sIjU3Ijp7ImEiOiJCcml0bmV5IFNwZWFycyIsInQiOiIuLi5CYWJ5IE9uZSBNb3JlIFRpbWUiLCJ5IjoiMTk5OCIsImQiOiJva3TDs2JlciAyMy4iLCJzIjo0MiwiZHVyIjozMCwicSI6IkJyaXRuZXkgU3BlYXJzIEJhYnkgT25lIE1vcmUgVGltZSJ9LCI1OCI6eyJhIjoiRGVzaCIsInQiOiJLdWvDoXNhdXTDsyIsInkiOiIyMDIyIiwiZCI6IiIsInMiOjM4LCJkdXIiOjMwLCJxIjoiRGVzaCBLdWvDoXNhdXTDsyJ9LCI1OSI6eyJhIjoiU2VsZW5hIEdvbWV6IiwidCI6Ikxvc2UgWW91IHRvIExvdmUgTWUiLCJ5IjoiMjAxOSIsImQiOiJva3TDs2JlciAyMy4iLCJzIjo0OCwiZHVyIjozMCwicSI6IlNlbGVuYSBHb21leiBMb3NlIFlvdSBUbyBMb3ZlIE1lIn0sIjYwIjp7ImEiOiJUaGUgV2Vla25kIiwidCI6IkJsaW5kaW5nIExpZ2h0cyIsInkiOiIyMDE5IiwiZCI6Im5vdmVtYmVyIDI5LiIsInMiOjQ0LCJkdXIiOjMwLCJxIjoiVGhlIFdlZWtuZCBCbGluZGluZyBMaWdodHMifX0=";
+
+    function decodeDeck(b64) {
+      try {
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+        return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      } catch (e) {
+        return {};
+      }
+    }
+
+    const CARDS = decodeDeck(CARDS_B64);
 
     const SCOPES = [
       "streaming",
@@ -438,10 +475,10 @@
       verifier: "hs_pkce_verifier",
       oauthState: "hs_oauth_state",
       pendingQuery: "hs_pending_query",
-      deviceId: "hs_device_id"
+      deviceId: "hs_device_id",
+      uriCache: "hs_uri_cache_v1"
     };
 
-    // UI elemek
     const el = (id) => document.getElementById(id);
     const ui = {
       authDot: el("authDot"),
@@ -466,6 +503,7 @@
       revealBox: el("revealBox"),
       revArtist: el("revArtist"),
       revYear: el("revYear"),
+      revDate: el("revDate"),
       revTitle: el("revTitle"),
       revNote: el("revNote"),
       deviceCard: el("deviceCard"),
@@ -473,20 +511,23 @@
       refreshDevicesBtn: el("refreshDevicesBtn"),
       sdkStatus: el("sdkStatus"),
       settingsDetails: el("settingsDetails"),
+      deckStatus: el("deckStatus"),
+      manualCardId: el("manualCardId"),
+      loadCardIdBtn: el("loadCardIdBtn"),
       manualTrack: el("manualTrack"),
       manualStart: el("manualStart"),
       manualDur: el("manualDur"),
       loadManualBtn: el("loadManualBtn"),
+      clearCacheBtn: el("clearCacheBtn"),
       logoutBtn: el("logoutBtn"),
       resetClientBtn: el("resetClientBtn")
     };
 
-    // Állapot
     const RING_CIRC = 2 * Math.PI * ui.progressRing.r.baseVal.value;
     ui.progressRing.style.strokeDasharray = `${RING_CIRC}`;
     ui.progressRing.style.strokeDashoffset = "0";
 
-    let currentCard = null; // { trackId, startSec, durationSec, label, artist?, title?, date? }
+    let currentCard = null;
     let localDeviceId = null;
     let selectedDeviceId = localStorage.getItem(LS.deviceId) || "";
     let webPlayer = null;
@@ -496,7 +537,6 @@
     let timerId = null;
     let playStartTs = 0;
 
-    // Segédfüggvények
     function getRedirectUri() {
       return window.location.origin + window.location.pathname;
     }
@@ -525,33 +565,53 @@
       return "";
     }
 
+    function normalizeStr(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function buildCardById(cardId) {
+      const key = String(cardId || "").trim();
+      const c = CARDS[key];
+      if (!c) return null;
+      return {
+        cardId: key,
+        trackId: c.id ? extractTrackId(c.id) : "",
+        query: c.q || `${c.a} ${c.t}`,
+        startSec: Math.max(0, Number(c.s) || 40),
+        durationSec: Math.min(180, Math.max(5, Number(c.dur) || 30)),
+        label: `Kártya #${key.padStart(2, "0")}`,
+        artist: c.a || "",
+        title: c.t || "",
+        year: c.y || "",
+        date: c.d || ""
+      };
+    }
+
     function parseCardFromQuery(searchStr) {
       const p = new URLSearchParams(searchStr || "");
       const cardId = p.get("id");
-      if (cardId && CARDS[cardId]) {
-        const c = CARDS[cardId];
-        const trackId = extractTrackId(c.trackId);
-        if (!trackId) return null;
-        return {
-          trackId,
-          startSec: Math.max(0, Number(c.start) || 0),
-          durationSec: Math.min(180, Math.max(5, Number(c.dur) || 30)),
-          label: `Kártya #${cardId}`,
-          artist: c.artist || "",
-          title: c.title || "",
-          date: c.date || ""
-        };
+      if (cardId) {
+        return buildCardById(cardId);
       }
       const rawTrack = p.get("t") || p.get("track");
       const trackId = extractTrackId(rawTrack);
       if (trackId) {
         return {
+          cardId: "",
           trackId,
+          query: "",
           startSec: Math.max(0, Number(p.get("s") ?? p.get("start") ?? 0) || 0),
           durationSec: Math.min(180, Math.max(5, Number(p.get("d") ?? p.get("dur") ?? 30) || 30)),
           label: "Beolvasott kártya",
           artist: "",
           title: "",
+          year: "",
           date: ""
         };
       }
@@ -565,7 +625,7 @@
       ui.revealBox.classList.add("hidden");
 
       if (!card) {
-        ui.cardBadge.textContent = "Nincs kiválasztott kártya (nyisd meg lejjebb a kézi tesztet)";
+        ui.cardBadge.textContent = "Olvass be egy QR-kódot a kártyáról";
         ui.timerLabel.textContent = "30 mp";
         ui.progressRing.style.strokeDashoffset = "0";
         ui.playBtn.disabled = true;
@@ -584,7 +644,107 @@
       ui.revealBtn.disabled = false;
     }
 
-    // PKCE generálás
+    // URI gyorsítótár
+    function getUriCache() {
+      try {
+        return JSON.parse(localStorage.getItem(LS.uriCache) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveUriCache(cache) {
+      try {
+        localStorage.setItem(LS.uriCache, JSON.stringify(cache));
+      } catch (_) {}
+    }
+
+    function scoreTrackCandidate(item, expectedArtist, expectedTitle) {
+      let score = 0;
+      const itemTitle = normalizeStr(item.name);
+      const itemArtists = normalizeStr((item.artists || []).map((a) => a.name).join(" "));
+      const expTitle = normalizeStr(expectedTitle);
+      const expArtist = normalizeStr(expectedArtist.replace(/\(feat\.[^)]*\)/gi, ""));
+
+      if (expTitle) {
+        if (itemTitle === expTitle) score += 60;
+        else if (itemTitle.includes(expTitle) || expTitle.includes(itemTitle)) score += 35;
+        else {
+          const words = expTitle.split(" ").filter((w) => w.length > 2);
+          const hits = words.filter((w) => itemTitle.includes(w)).length;
+          score += words.length ? Math.round((hits / words.length) * 28) : 0;
+        }
+      }
+
+      if (expArtist) {
+        const artistTokens = expArtist.split(" ").filter((w) => w.length > 1 && w !== "feat" && w !== "and");
+        const hits = artistTokens.filter((w) => itemArtists.includes(w)).length;
+        if (artistTokens.length && hits === artistTokens.length) score += 50;
+        else if (artistTokens.length) score += Math.round((hits / artistTokens.length) * 35);
+      }
+
+      const badWords = ["karaoke", "tribute", "cover", "lullaby", "instrumental", "8 bit", "ringtone", "sped up", "slowed", "nightcore", "remix", "live", "acoustic", "piano version", "made famous"];
+      for (const bw of badWords) {
+        if (itemTitle.includes(bw) && !expTitle.includes(bw)) score -= 45;
+        if (itemArtists.includes(bw) && !expArtist.includes(bw)) score -= 60;
+      }
+
+      if (typeof item.popularity === "number") {
+        score += Math.round(item.popularity * 0.2);
+      }
+      return score;
+    }
+
+    async function resolveCardTrack(card) {
+      if (card.trackId) {
+        return { uri: `spotify:track:${card.trackId}`, durationMs: 0 };
+      }
+
+      const cache = getUriCache();
+      if (card.cardId && cache[card.cardId] && cache[card.cardId].uri) {
+        return cache[card.cardId];
+      }
+
+      const queries = [card.query];
+      const asciiFallback = normalizeStr(card.query);
+      if (asciiFallback && asciiFallback !== card.query.toLowerCase()) {
+        queries.push(asciiFallback);
+      }
+
+      let best = null;
+      for (const q of queries) {
+        const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=5`;
+        const res = await spotifyFetch(url);
+        if (!res.ok) {
+          if (res.status === 429) {
+            throw new Error("A Spotify átmenetileg korlátozta a kéréseket (429). Várj pár másodpercet és próbáld újra.");
+          }
+          continue;
+        }
+        const data = await res.json();
+        const items = (data.tracks && data.tracks.items) || [];
+        for (const item of items) {
+          const s = scoreTrackCandidate(item, card.artist, card.title);
+          if (!best || s > best.score) {
+            best = { uri: item.uri, durationMs: item.duration_ms || 0, score: s };
+          }
+        }
+        if (best && best.score >= 55) break;
+      }
+
+      if (!best || !best.uri) {
+        throw new Error("Nem sikerült megtalálni a kártyához tartozó dalt a Spotify-on.");
+      }
+
+      const resolved = { uri: best.uri, durationMs: best.durationMs };
+      if (card.cardId) {
+        cache[card.cardId] = resolved;
+        saveUriCache(cache);
+      }
+      return resolved;
+    }
+
+    // PKCE
     function randomString(len = 64) {
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
       const values = crypto.getRandomValues(new Uint8Array(len));
@@ -760,6 +920,21 @@
         return spotifyFetch(url, options, true);
       }
 
+      if (res.status === 429 && !retried) {
+        const cloned = res.clone();
+        try {
+          const j = await cloned.json();
+          if (j && j.error && j.error.reason === "QUOTA_EXCEEDED") {
+            throw new Error("A Spotify API napi kvótája betelt (QUOTA_EXCEEDED). Próbáld meg később.");
+          }
+        } catch (err) {
+          if (err.message.includes("QUOTA_EXCEEDED")) throw err;
+        }
+        const retryAfter = Math.min(5, Number(res.headers.get("Retry-After")) || 2);
+        await new Promise((r) => setTimeout(r, retryAfter * 1000));
+        return spotifyFetch(url, options, true);
+      }
+
       return res;
     }
 
@@ -784,7 +959,6 @@
       }
     }
 
-    // Eszközök + Web Playback SDK
     async function refreshDevices() {
       try {
         const res = await spotifyFetch("https://api.spotify.com/v1/me/player/devices");
@@ -847,18 +1021,13 @@
             refreshDevices();
           });
 
-          webPlayer.addListener("not_ready", () => {
-            localDeviceId = null;
-          });
-
+          webPlayer.addListener("not_ready", () => { localDeviceId = null; });
           webPlayer.addListener("initialization_error", () => {
             ui.sdkStatus.textContent = "Ez a böngésző nem támogatja a beépített lejátszót (pl. iOS Safari). Válaszd a Spotify appot a fenti listából!";
           });
-
           webPlayer.addListener("account_error", () => {
-            showMessage("A Spotify Web Playback SDK-hoz aktív Spotify Premium előfizetés szükséges.");
+            showMessage("A Spotify-lejátszás vezérléséhez aktív Spotify Premium előfizetés szükséges.");
           });
-
           webPlayer.addListener("authentication_error", () => {
             clearTokens();
             updateAuthUI(false);
@@ -876,7 +1045,6 @@
       document.head.appendChild(script);
     }
 
-    // Lejátszás & 30 mp-es időzítő
     function stopSnippetUIOnly() {
       if (timerId) {
         clearInterval(timerId);
@@ -929,7 +1097,6 @@
       if (!currentCard) return;
       showMessage("");
 
-      // Mobil böngésző audio-feloldás a kattintás eseményen belül
       if (webPlayer && selectedDeviceId === localDeviceId && typeof webPlayer.activateElement === "function") {
         try { webPlayer.activateElement(); } catch (_) {}
       }
@@ -942,30 +1109,47 @@
         return;
       }
 
+      ui.playBtn.disabled = true;
+      ui.timerLabel.textContent = "Betöltés...";
+
       try {
+        const resolved = await resolveCardTrack(currentCard);
+        let posMs = Math.round(currentCard.startSec * 1000);
+        if (resolved.durationMs > 0) {
+          const maxStart = Math.max(0, resolved.durationMs - (currentCard.durationSec + 4) * 1000);
+          posMs = Math.min(posMs, maxStart);
+        }
+
         const res = await spotifyFetch(
           `https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(selectedDeviceId)}`,
           {
             method: "PUT",
             body: JSON.stringify({
-              uris: [`spotify:track:${currentCard.trackId}`],
-              position_ms: Math.round(currentCard.startSec * 1000)
+              uris: [resolved.uri],
+              position_ms: posMs
             })
           }
         );
+
+        ui.playBtn.disabled = false;
 
         if (res.status === 204 || res.status === 200) {
           hasStartedCurrent = true;
           startCountdown(currentCard.durationSec);
         } else if (res.status === 404) {
+          ui.timerLabel.textContent = `${currentCard.durationSec} mp`;
           showMessage("A kiválasztott Spotify-eszköz nem elérhető. Nyisd meg a Spotify appot, és nyomj a ↻ frissítés gombra.");
         } else if (res.status === 403) {
-          showMessage("A Spotify elutasította a lejátszást (403). Ehhez Spotify Premium fiók szükséges, vagy a dal régióban korlátozott.");
+          ui.timerLabel.textContent = `${currentCard.durationSec} mp`;
+          showMessage("A Spotify elutasította a lejátszást (403). Ellenőrizd, hogy Spotify Premium fiókkal vagy-e belépve, és szerepelsz-e az app User Management listáján.");
         } else {
+          ui.timerLabel.textContent = `${currentCard.durationSec} mp`;
           const txt = await res.text();
           showMessage(`Lejátszási hiba (${res.status}): ${txt}`);
         }
       } catch (e) {
+        ui.playBtn.disabled = false;
+        ui.timerLabel.textContent = `${currentCard.durationSec} mp`;
         showMessage(e.message);
       }
     }
@@ -998,11 +1182,14 @@
       try {
         let artist = currentCard.artist;
         let title = currentCard.title;
+        let yearText = currentCard.year;
         let dateText = currentCard.date;
-        let note = "A kártyalistában megadott első megjelenési dátum.";
+        let note = "Első hivatalos megjelenés (a kártyával megegyezően).";
 
-        if (!artist || !title || !dateText) {
-          const res = await spotifyFetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(currentCard.trackId)}`);
+        if (!artist || !title || !yearText) {
+          const resolved = await resolveCardTrack(currentCard);
+          const tid = extractTrackId(resolved.uri);
+          const res = await spotifyFetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(tid)}`);
           if (!res.ok) {
             showMessage(`Nem sikerült lekérni a dal adatait (${res.status}).`);
             return;
@@ -1010,14 +1197,16 @@
           const data = await res.json();
           if (!artist) artist = (data.artists || []).map((a) => a.name).join(", ");
           if (!title) title = data.name || "";
-          if (!dateText) {
-            dateText = (data.album && data.album.release_date) || "Ismeretlen";
-            note = "Spotify albumkiadás (az eredeti első megjelenés a kártyán eltérhet).";
+          if (!yearText) {
+            yearText = (data.album && data.album.release_date) || "Ismeretlen";
+            note = "Spotify albumkiadás dátuma.";
           }
         }
 
         ui.revArtist.textContent = artist;
-        ui.revYear.textContent = dateText;
+        ui.revYear.textContent = yearText;
+        ui.revDate.textContent = dateText || "";
+        ui.revDate.classList.toggle("hidden", !dateText);
         ui.revTitle.textContent = title;
         ui.revNote.textContent = note;
         ui.revealBox.classList.remove("hidden");
@@ -1042,6 +1231,17 @@
     });
     ui.refreshDevicesBtn.addEventListener("click", refreshDevices);
 
+    ui.loadCardIdBtn.addEventListener("click", () => {
+      const card = buildCardById(ui.manualCardId.value);
+      if (!card) {
+        showMessage("Adj meg egy érvényes kártyaszámot (1 és 60 között).");
+        return;
+      }
+      showMessage("");
+      setCard(card);
+      ui.settingsDetails.open = false;
+    });
+
     ui.loadManualBtn.addEventListener("click", () => {
       const trackId = extractTrackId(ui.manualTrack.value);
       if (!trackId) {
@@ -1051,8 +1251,13 @@
       const startSec = Math.max(0, Number(ui.manualStart.value) || 0);
       const durationSec = Math.min(180, Math.max(5, Number(ui.manualDur.value) || 30));
       showMessage("");
-      setCard({ trackId, startSec, durationSec, label: "Teszt kártya", artist: "", title: "", date: "" });
+      setCard({ cardId: "", trackId, query: "", startSec, durationSec, label: "Egyedi dal", artist: "", title: "", year: "", date: "" });
       ui.settingsDetails.open = false;
+    });
+
+    ui.clearCacheBtn.addEventListener("click", () => {
+      localStorage.removeItem(LS.uriCache);
+      showMessage("Dal-gyorsítótár törölve.", "info");
     });
 
     ui.logoutBtn.addEventListener("click", () => {
@@ -1075,6 +1280,7 @@
         ui.fileWarn.classList.remove("hidden");
       }
 
+      ui.deckStatus.textContent = `Beépített kártyapakli: ${Object.keys(CARDS).length} db kártya készen áll.`;
       ui.redirectHint.textContent = getRedirectUri();
       ui.clientIdInput.value = DEFAULT_CLIENT_ID || localStorage.getItem(LS.clientId) || "";
 
